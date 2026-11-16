@@ -24,7 +24,6 @@
 #include "shaders/Terrain.h"
 #include "shaders/Tex.h"
 #include "shaders/VolumeFog.h"
-#include "shaders/SwordTrail.h"
 
 #ifdef OLD_SHADERS
 #include "oldshaders/Default.h"
@@ -255,7 +254,6 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreatePixelShader(
     static constexpr std::array<uint32_t, 4> SkyBoxShader = { 0x6ef64758, 0xb4bf8c73, 0x37b6097d, 0x357e47ef };
     static constexpr std::array<uint32_t, 4> SkyBoxAniShader = { 0x6306d045, 0x71e3ab0e, 0x1036971b, 0x1534b744 };
     static constexpr std::array<uint32_t, 4> DiffSphericShader = { 0xba0db34b, 0xd2bc2581, 0x36622cd8, 0xacd2a10c };
-    static constexpr std::array<uint32_t, 4> SwordTrailShader = { 0x1d818da3, 0xb176cb2b, 0xf5d08e9f, 0x2947ef26 };
 
 #ifdef OLD_SHADERS
     static constexpr std::array<uint32_t, 4> TexShader = { 0xab773669, 0x8ead9335, 0xe33741f7, 0x7fbcde5d };
@@ -382,11 +380,6 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreatePixelShader(
 
     }
 #endif
-    else  if (simd_equal(SwordTrailShader, hash)) {
-
-        return procs->CreatePixelShader(pDevice, FS_SWORDTRAIL_DNPERF.data(), FS_SWORDTRAIL_DNPERF.size(), pClassLinkage, ppPixelShader);
-
-    }
 
     return procs->CreatePixelShader(pDevice, pShaderBytecode, BytecodeLength, pClassLinkage, ppPixelShader);
 }
