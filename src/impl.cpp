@@ -19,7 +19,6 @@
 #include "shaders/Particle1.h"
 #include "shaders/Player.h"
 #include "shaders/RadialBlur.h"
-#include "shaders/Shadow.h"
 #include "shaders/SkyBox.h"
 #include "shaders/Spherical.h"
 #include "shaders/Terrain.h"
@@ -30,7 +29,6 @@
 #ifdef OLD_SHADERS
 #include "oldshaders/Default.h"
 #include "oldshaders/Grass.h"
-#include "oldshaders/Shadow.h"
 #include "oldshaders/Terrain.h"
 #include "oldshaders/Tex.h"
 #include "oldshaders/Unk-shader.h"
@@ -141,13 +139,6 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreateVertexShader(
     static constexpr std::array<uint32_t, 4> SkyBoxShader = { 0x8b1472b4, 0xed87bde5, 0x202fd66c, 0x80b1ce96 };
     static constexpr std::array<uint32_t, 4> SkyBoxAniShader = { 0x1003ef76, 0x5d689bc0, 0x8042f17a, 0x52709a00 };
 
-#ifdef OLD_SHADERS
-    static constexpr std::array<uint32_t, 4> ShadowPlayerShader = { 0x548d4f5c, 0x4517ea54, 0xc8a730a3, 0x1599278c };
-    static constexpr std::array<uint32_t, 4> ShadowPropShader = { 0x14aa73c0, 0x9172f259, 0xe9175393, 0x26863db4 };
-#else
-    static constexpr std::array<uint32_t, 4> ShadowPlayerShader = { 0xe4c7cd57, 0xbc029e48, 0xabcb38c1, 0xeae68c10 };
-    static constexpr std::array<uint32_t, 4> ShadowPropShader = { 0xefbe9f94, 0x5c300015, 0x29ab6626, 0xb640836c };
-#endif
 
     const auto* hash = std::bit_cast<const uint32_t*>(std::bit_cast<const uint8_t*>(pShaderBytecode) + 4);
 
@@ -195,31 +186,7 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreateVertexShader(
         return procs->CreateVertexShader(pDevice, SIMPLIFIED_VS_GRASS_SHADER.data(), SIMPLIFIED_VS_GRASS_SHADER.size(), pClassLinkage, ppVertexShader);
 #endif
 
-    }/* else if (simd_equal(ShadowPlayerShader, hash) && (QualityVal < 2)) {
-        // crashes
-        if (!ShadowPlayerB) {
-            ShadowPlayerB = true;
-            log("Shadow Player found");
-        }
-#ifdef OLD_SHADERS
-        return procs->CreateVertexShader(pDevice, NO_VS_PLAYER_SHADOW_SHADER.data(), NO_VS_PLAYER_SHADOW_SHADER.size(), pClassLinkage, ppVertexShader);
-#else
-        return procs->CreateVertexShader(pDevice, FIXED_PLAYER_SHADOW_SHADER.data(), FIXED_PLAYER_SHADOW_SHADER.size(), pClassLinkage, ppVertexShader);
-#endif
-
-    } /* else if (simd_equal(ShadowPropShader, hash) && (QualityVal < 2)) {
-
-        if (!ShadowPropB) {
-            ShadowPropB = true;
-            log("Shadow Prop found");
-        }
-#ifdef OLD_SHADERS
-        return procs->CreateVertexShader(pDevice, NO_VS_PROP_SHADOW_SHADER.data(), NO_VS_PROP_SHADOW_SHADER.size(), pClassLinkage, ppVertexShader);
-#else
-        return procs->CreateVertexShader(pDevice, FIXED_PROP_SHADOW_SHADER.data(), FIXED_PROP_SHADOW_SHADER.size(), pClassLinkage, ppVertexShader);
-#endif
-
-    } */ else if (simd_equal(TerrainShader, hash) && (QualityVal == 2)) {
+    } else if (simd_equal(TerrainShader, hash) && (QualityVal == 2)) {
 
         if (!TerrainB) {
             TerrainB = true;
@@ -293,13 +260,11 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreatePixelShader(
 #ifdef OLD_SHADERS
     static constexpr std::array<uint32_t, 4> TexShader = { 0xab773669, 0x8ead9335, 0xe33741f7, 0x7fbcde5d };
     static constexpr std::array<uint32_t, 4> DefaultShader = { 0xaf4aca80, 0xd95b17ff, 0x57513390, 0x9ff66e9c };
-    static constexpr std::array<uint32_t, 4> ShadowShader = { 0xbb5a2d0a, 0x29d139b7, 0x40992005, 0xf3b46588 };
     static constexpr std::array<uint32_t, 4> TerrainShader = { 0x1944825b, 0x1132acd3, 0xd610686c, 0x218895d4 };
     static constexpr std::array<uint32_t, 4> UnkShader = { 0x2ea93aff, 0xb6e39b4a, 0xe969047e, 0x17b2ea60 };
 #else
     static constexpr std::array<uint32_t, 4> TexShader = { 0x4342435a, 0xd5824908, 0x23e6147a, 0x3ec4c9ea };
     static constexpr std::array<uint32_t, 4> DefaultShader = { 0x5cbbb737, 0x265384da, 0x36d6d037, 0x1b052f54 };
-    static constexpr std::array<uint32_t, 4> ShadowShader = { 0xbb5a2d0a, 0x29d139b7, 0x40992005, 0xf3b46588 };
     static constexpr std::array<uint32_t, 4> TerrainShader = { 0x74a9f538, 0x75cb0ce6, 0x3da09498, 0x7bc641bd };
 #endif
 
@@ -331,18 +296,7 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreatePixelShader(
 #else
         return procs->CreatePixelShader(pDevice, SIMPLIFIED_FS_GRASS_SHADER.data(), SIMPLIFIED_FS_GRASS_SHADER.size(), pClassLinkage, ppPixelShader);
 #endif
-    } /* else if (simd_equal(ShadowShader, hash) && (TextureVal == 0)) {
-        if (!FragmentShadowB) {
-            FragmentShadowB = true;
-            log("Fragment Shadow found");
-        }
-#ifdef OLD_SHADERS
-        return procs->CreatePixelShader(pDevice, NO_FS_SHADOW_SHADER.data(), NO_FS_SHADOW_SHADER.size(), pClassLinkage, ppPixelShader);
-#else
-        return procs->CreatePixelShader(pDevice, SIMPLIFIED_FS_SHADOW_SHADER.data(), SIMPLIFIED_FS_SHADOW_SHADER.size(), pClassLinkage, ppPixelShader);
-#endif
-
-    }*/  else if (simd_equal(SphericalShader, hash) && (QualityVal < 2)) {
+    } else if (simd_equal(SphericalShader, hash) && (QualityVal < 2)) {
 
         if (!SphericalB) {
             SphericalB = true;
@@ -433,7 +387,7 @@ HRESULT STDMETHODCALLTYPE ID3D11Device_CreatePixelShader(
         return procs->CreatePixelShader(pDevice, FS_SWORDTRAIL_DNPERF.data(), FS_SWORDTRAIL_DNPERF.size(), pClassLinkage, ppPixelShader);
 
     }
-    
+
     return procs->CreatePixelShader(pDevice, pShaderBytecode, BytecodeLength, pClassLinkage, ppPixelShader);
 }
 

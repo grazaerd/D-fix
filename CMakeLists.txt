@@ -21,7 +21,6 @@ add_library(dfix SHARED
             src/shaders/Particle1.h
             src/shaders/Player.h
             src/shaders/RadialBlur.h
-            src/shaders/Shadow.h
             src/shaders/SkyBox.h
             src/shaders/Spherical.h
             src/shaders/Terrain.h
